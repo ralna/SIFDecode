@@ -134,13 +134,23 @@ cd $MASTSIF
 CLSF=$SIFDECODE/objects/$ARCH/clsf
 
 [[  -e CLASSF.DB  ]] && $RM CLASSF.DB
-for i  in  *.SIF; do
-  input=`echo $i|sed "s/.SIF//"`
+shopt -s nullglob
+for i  in  *.SIF *.SIF.bz2; do
+  input=${i%.bz2}
+  input=${input%.SIF}
+#  clsf reads only uncompressed SIF files, so decompress temporarily
+  unzipped=""
+  if [[ "$i" == *.bz2 ]]; then
+    [[ -e $input.SIF ]] && continue
+    bzip2 -dk "$i" || continue
+    unzipped=$input.SIF
+  fi
 echo $input
   echo "y"       > CLSF.DAT
   echo "$input" >> CLSF.DAT
   $CLSF
   [[  -e CLASSF.UDB ]] && $MV CLASSF.UDB CLASSF.DB
+  [[ -n "$unzipped" ]] && $RM "$unzipped"
 done
 [[  -e CLASSF.DB ]] && $CAT CLASSF.DB
 $RM CLSF.DAT
