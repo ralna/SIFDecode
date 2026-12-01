@@ -1,7 +1,7 @@
 project(
   'SIFDecode',
   'fortran',
-  version: '3.1.1',
+  version: '3.1.2',
   meson_version: '>= 0.61.0',
   default_options: [
     'buildtype=release',
